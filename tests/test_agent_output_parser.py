@@ -66,6 +66,31 @@ def test_json_trailing_comma_array():
     assert result == [1, 2, 3]
 
 
+def test_json_single_quoted_object():
+    result = extract_json("{'key': 'value'}")
+    assert result == {"key": "value"}
+
+
+def test_json_single_quoted_with_prefix():
+    result = extract_json("answer: {'score': 0.9}")
+    assert result == {"score": 0.9}
+
+
+def test_json_single_quoted_in_fence():
+    result = extract_json("```json\n{'x': 1}\n```")
+    assert result == {"x": 1}
+
+
+def test_json_single_quote_and_trailing_comma():
+    result = extract_json("{'a': 1, 'b': 2,}")
+    assert result == {"a": 1, "b": 2}
+
+
+def test_json_valid_apostrophe_in_string_preserved():
+    # Valid JSON parses before repair runs, so apostrophes survive untouched.
+    assert extract_json('{"msg": "it\'s fine"}') == {"msg": "it's fine"}
+
+
 def test_json_returns_none_when_not_found():
     assert extract_json("no json here at all") is None
 

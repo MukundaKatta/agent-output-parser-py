@@ -5,7 +5,7 @@ Extract structured content from LLM text responses. Handles markdown fences, XML
 ```python
 from agent_output_parser import extract_json, extract_code, extract_list, extract_xml_tag
 
-# JSON — strips markdown fences, repairs trailing commas
+# JSON — strips markdown fences, repairs trailing commas and single quotes
 data = extract_json('Result: ```json\n{"score": 0.9}\n```')
 # → {"score": 0.9}
 
@@ -30,7 +30,7 @@ pip install agent-output-parser
 
 ### `extract_json(text, *, strict=False) → Any | None`
 
-Finds the first JSON value. Tries fenced code blocks first, then bare JSON. Repairs trailing commas. Returns `None` (or raises `ExtractionError` if `strict=True`) when nothing is found.
+Finds the first JSON value. Tries fenced code blocks first, then bare JSON. Repairs trailing commas and single-quoted strings. Returns `None` (or raises `ExtractionError` if `strict=True`) when nothing is found.
 
 ### `extract_all_json(text) → list[Any]`
 

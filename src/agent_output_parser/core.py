@@ -40,7 +40,15 @@ _CODE_FENCE_RE = re.compile(
 
 
 def _repair_json(text: str) -> str:
-    """Apply lightweight heuristic repairs to malformed JSON."""
+    """Apply lightweight heuristic repairs to malformed JSON.
+
+    Only invoked after a strict :func:`json.loads` has already failed, so it
+    never alters input that is already valid JSON.
+    """
+    # Convert single-quoted strings/keys (e.g. Python-style dict reprs) to
+    # double-quoted ones.  Done before trailing-comma removal so the comma
+    # regex sees the normalised text.
+    text = _SINGLE_QUOTE_RE.sub(r'"\1"', text)
     # Remove trailing commas before `}` or `]`
     text = _TRAILING_COMMA_RE.sub(r"\1", text)
     return text
@@ -98,7 +106,7 @@ def extract_json(text: str, *, strict: bool = False) -> Any | None:
     1. Strip markdown code fences (```json...```).
     2. Parse the whole string directly.
     3. Scan for the first ``{`` or ``[`` and extract the balanced span.
-    4. Apply lightweight repair (trailing commas).
+    4. Apply lightweight repair (trailing commas, single-quoted strings).
 
     Args:
         text: LLM output text that may contain a JSON value.
